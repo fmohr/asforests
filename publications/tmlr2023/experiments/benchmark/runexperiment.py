@@ -43,7 +43,7 @@ def run_experiment(keyfields: dict, result_processor, custom_config):
     a_logger = logging.getLogger("approach")
     a_logger.handlers.clear()
     a_logger.addHandler(ch)
-    a_logger.setLevel(logging.WARNING)
+    a_logger.setLevel(logging.DEBUG)
 
     # configure logger of benchmark
     bm_logger = logging.getLogger("benchmark")
@@ -96,7 +96,6 @@ def run_experiment(keyfields: dict, result_processor, custom_config):
 
     # create benchmark
     captured_parameters = ["E[Z_nt]", "E[Z_nt|D_val]", "V[Z_nt]", "V[Z_nt|D_val]"]
-    #captured_parameters = ["V[Z_nt]", "V[Z_nt|D_val]"]
     for captured_parameter in captured_parameters:
 
         # get approach object
@@ -202,12 +201,12 @@ if __name__ == "__main__":
 
     if False:
         run_experiment({
-            "openmlid": 1049,
+            "openmlid": 1457,
             "num_possible_ensemble_members": 64,
-            "validation_instances": 64,
+            "validation_instances": 256,
             "data_seed": 0,
             "ensemble_sequence_seed": 1,
-            "method": "bootstrapping-100-100"
+            "method": "direct-7"
         }, None, None)
         exit(0)
 

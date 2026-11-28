@@ -11,6 +11,26 @@ from experiments.benchmark.result_storage import ResultStorage
 import matplotlib.pyplot as plt
 
 
+def get_experiments_without_result(raw_result_folders, datasets, methods, seeds, numbers_possible_ensemble_members, val_sizes):
+    for folder in raw_result_folders:
+        print(f"Checking {folder}")
+        for filename in sorted(os.listdir(folder)):
+            if not filename.endswith(".tar"):
+                continue
+            try:
+                openmlid = int(filename[:-len(".tar")])
+            except:
+                continue
+
+            results_for_dataset = []
+            print(f"Treating {folder}/{filename}")
+            with tarfile.open(f"{folder}/{filename}", "r") as tar:
+                # Iterate over all members (files) in the archive
+                for member in tqdm(tar.getmembers()):
+                    if member.isfile():  # Skip directories
+                        pass
+
+
 def aggregate_results(raw_result_folders, aggregate_result_folder):
 
     # first collect all storages we can find
@@ -55,10 +75,11 @@ def aggregate_results(raw_result_folders, aggregate_result_folder):
                                         for approach in rs.approach_names:
                                             run_data = rs.get_errors_from_approach_for_checkpoint(approach_name=approach, t=t, n_for_var_in_iid_case=n)
                                             param = run_data["param"].iloc[0]
+                                            estimate_curve = list(run_data["estimate"]) # for the variances, this estimate has already been sqrt-ed, so its an estimate of the standard deviation
                                             error_curve = list(run_data["error"])
                                             assert len(np.array(error_curve).shape) == 1, "error curve should be 1D"
                                             runtime_curve = list(run_data["runtime"])
-                                            results_for_dataset.append([openmlid] + [int(p) if p != "None" else None for p in parts[1:]] + [approach, param, error_curve, runtime_curve])
+                                            results_for_dataset.append([openmlid] + [int(p) if p != "None" else None for p in parts[1:]] + [approach, param, estimate_curve, error_curve, runtime_curve])
                                     except:
                                         print(f"Error in reading of results {member.name}")
                             else:
@@ -66,7 +87,7 @@ def aggregate_results(raw_result_folders, aggregate_result_folder):
 
                 # create dataframe
                 with open(out_file, "w") as f:
-                    json.dump(pd.DataFrame(results_for_dataset, columns=["openmlid", "data_seed", "ensemble_seed", "num_possible_ensemble_members", "val_size", "n", "t", "approach", "param", "error_curve", "runtime_curve"]).to_json(), f)
+                    json.dump(pd.DataFrame(results_for_dataset, columns=["openmlid", "data_seed", "ensemble_seed", "num_possible_ensemble_members", "val_size", "n", "t", "approach", "param", "estimate_curve", "error_curve", "runtime_curve"]).to_json(), f)
 
 
 def load_aggregated_results(folder, limit=None):

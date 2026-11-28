@@ -272,8 +272,9 @@ class EnsemblePerformanceAssessor:
 
             # update estimates of E[D^1] and V[D^1]
             if self._basic_moment_builder_active:
-                self.logger.info("Updating estimates of E[D^1] and V[D^1]")
+                currently_used_data_points = 0 if self.moment_builder.n is None else self.moment_builder.n
                 allowed_observations = np.max(self.threshold_for_number_of_samples_to_exclude_param) if self.moment_builder.n is None else max([0, min(np.max(self.threshold_for_number_of_samples_to_exclude_param) - self.moment_builder.n)])
+                self.logger.info(f"Updating estimates of E[D^1] and V[D^1]. These are currently based on {currently_used_data_points} data points.")
                 if allowed_observations > 0:
                     self.moment_builder.add_batch(d[:allowed_observations])
                     if np.all(np.min(self.moment_builder.n) >= self.threshold_for_number_of_samples_to_exclude_param):
@@ -290,7 +291,8 @@ class EnsemblePerformanceAssessor:
             # update estimate of Cov[D^1, D^2]
             if self._cov_moment_builder_active:
                 mask_for_valid_instances_s1 = self.masks_for_valid_instances[-1]
-                
+
+                total_rows_before = self.mixed_moment_builder.n
                 for i, (d_s2, mask_for_valid_instances_s2) in enumerate(zip(self.deviation_matrices, self.masks_for_valid_instances)): # include the new one as well for this
                     allowed_observations = max([0, np.max(self.threshold_for_number_of_samples_to_exclude_param) - self.mixed_moment_builder.n])
                     
@@ -315,6 +317,8 @@ class EnsemblePerformanceAssessor:
                         "Now disabling the mixed_moment_builder that estimates the deviation covariances."
                     )
                     self._cov_moment_builder_active = False
+                
+                self.logger.info(f"Added {self.mixed_moment_builder.n - total_rows_before} data points to update covariance estimates Cov[D^1, D^2]")
             
             # estimate V[Z_nt]
             if self._var_estimator_active:
@@ -652,7 +656,7 @@ class DynamicCovUpdater:
                 # if we need complete coverage of all possible combinations
                 t_start_xi_pair_computation = time.time()
 
-                self.logger.debug(f"Computing all xi term pairs with up to {required_order} distinct ensemble members.")
+                self.logger.debug(f"Computing all xi term pairs with up to {required_order} distinct ensemble members. Considering {len(self.considered_old_xi_terms)} previous xi terms.")
                 if required_order == 4:
                     if self.require_identical_instances_on_both_sides:
                         self.all_new_xi_pairs_available = pd.concat([
