@@ -43,7 +43,7 @@ def run_experiment(keyfields: dict, result_processor, custom_config):
     a_logger = logging.getLogger("approach")
     a_logger.handlers.clear()
     a_logger.addHandler(ch)
-    a_logger.setLevel(logging.DEBUG)
+    a_logger.setLevel(logging.INFO)
 
     # configure logger of benchmark
     bm_logger = logging.getLogger("benchmark")
@@ -199,13 +199,13 @@ def run_experiment(keyfields: dict, result_processor, custom_config):
 
 if __name__ == "__main__":
 
-    if False:
+    if True:
         run_experiment({
-            "openmlid": 1457,
-            "num_possible_ensemble_members": 64,
-            "validation_instances": 256,
+            "openmlid": 1111,
+            "num_possible_ensemble_members": 1,
+            "validation_instances": 2,
             "data_seed": 0,
-            "ensemble_sequence_seed": 1,
+            "ensemble_sequence_seed": 0,
             "method": "direct-7"
         }, None, None)
         exit(0)
