@@ -199,7 +199,7 @@ def run_experiment(keyfields: dict, result_processor, custom_config):
 
 if __name__ == "__main__":
 
-    if True:
+    if False:
         run_experiment({
             "openmlid": 1111,
             "num_possible_ensemble_members": 1,
