@@ -140,6 +140,9 @@ def run_experiment(keyfields: dict, result_processor, custom_config):
 
         t_checkpoints = pi.t_checkpoints
         n_checkpoints = pi.n_checkpoints if captured_parameter == "V[Z_nt]" else [None]
+        assert set(t_checkpoints) == set([1, 2, 10, 100, 1000])
+        if captured_parameter == "V[Z_nt]":
+            assert set(n_checkpoints) == set([1, 2, 10, 100, 1000])    
 
         folder_for_task = f"{folder}/{openmlid}/{captured_parameter}"
         pathlib.Path(folder_for_task).mkdir(exist_ok=True, parents=True)
