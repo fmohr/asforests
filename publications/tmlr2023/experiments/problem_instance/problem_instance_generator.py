@@ -120,7 +120,7 @@ def create_problem_instance_file_with_ground_truth_values(openmlid, data_seed, n
     logger.info(scores_iid.shape)
 
     # approximate ground truth for conditional case
-    if True:
+    if False:
         gtc_cond = GroundTruthComputer(deviations=pi.deviations_val, logger=logger)
         scores_cond = gtc_cond.sample_conditional_scores(
             t_checkpoints=t_checkpoints,
@@ -139,7 +139,7 @@ def create_problem_instance_file_with_ground_truth_values(openmlid, data_seed, n
     # dump instance
     d = pi.to_dict()
     d["scores_iid"] = np.round(scores_iid, 4).tolist()
-    d["scores_cond"] = np.round(scores_cond, 4).tolist()
+    # d["scores_cond"] = np.round(scores_cond, 4).tolist()
     d.pop("y_oh") # we don't want/need to serialize the ground truth labels
     d.pop("deviations") # we don't want/need to serialize the deviations
     d["validation_instances_per_class"] = validation_instances # memorize this configuration for easier later comparison
