@@ -3,7 +3,7 @@ PY_EXPERIMENTER:
 
   Database:
     provider: sqlite
-    database: experiments_f
+    database: experiments
     use_ssh_tunnel: False
     table:
       name: estimation_experiments
